@@ -1,24 +1,28 @@
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
+
 const mongoose = require("mongoose");
 const initData = require("./data.js");
-const Listing = require("../models/listing.js");
+const Listing = require("../models/listing");
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+const MONGO_URL = process.env.ATLASDB_URL;
+const OWNER_ID = "6970ca1534a569eda3133eb2";
 
-main().then(() => {
-    console.log("connected to DB");
-}).catch(err => {
-    console.log(err);
-});
-
-async function main() {
+async function seedDB() {
     await mongoose.connect(MONGO_URL);
-}
+    console.log("connected to DB");
 
-const initDB = async () =>{
     await Listing.deleteMany({});
-    initData.data = initData.data.map((obj) => ({...obj, owner: '6911679a96c882da63c11d14'}));
-    await Listing.insertMany(initData.data);
-    console.log("data was initialized");
+
+    const listings = initData.data.map(obj => ({
+        ...obj,
+        owner: OWNER_ID
+    }));
+
+    await Listing.insertMany(listings);
+    console.log("Listings seeded:", listings.length);
+
+    await mongoose.connection.close();
 }
 
-initDB();
+seedDB();

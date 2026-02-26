@@ -1,5 +1,12 @@
 const Listing = require("../models/listing");
 
+
+module.exports.index = async (req, res) => {
+  const allListings = await Listing.find({});
+  console.log("LISTINGS COUNT:", allListings.length);
+  res.render("listings/index.ejs", { allListings });
+};
+
 module.exports.index = async (req, res) => {
     const allListings = await Listing.find({});
     res.render("listings/index.ejs", { allListings });
@@ -28,10 +35,8 @@ module.exports.showListing = async (req, res) => {
 };
 
 module.exports.createListing = async (req, res, next) => {
-        // let {title, description, image, price, country, location} = req.body;
         let url = req.file.path;
         let filename = req.file.filename;
-        //console.log(url, "..", filename);
         const newListing = new Listing(req.body.listing);
         newListing.owner = req.user._id;
         newListing.image = {url, filename};
